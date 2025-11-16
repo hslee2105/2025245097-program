@@ -1,0 +1,68 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+
+
+typedef struct {
+    int id;
+    char name[50];
+} Patient;
+
+
+typedef struct {
+    int id;
+    char name[50];
+    int stock;
+} Medicine;
+
+
+void menu() {
+    printf("\n병원/약국 관리 시스템\n");
+    printf("1. 환자 등록(미구현)\n");
+    printf("2. 약품 등록(미구현)\n");
+    printf("3. 처방하기(미구현)\n");
+    printf("0. 종료\n");
+}
+
+
+void addPatient() {
+    printf(">> 환자 등록 기능은 2주차에 구현할 예정.\n");
+}
+
+void addMedicine() {
+    printf(">> 약품 등록 기능은 2주차에 구현할 예정.\n");
+}
+
+void prescribe() {
+    printf(">> 처방 기능은 3주차에 구현할 예정.\n");
+}
+
+
+
+int main() {
+    int choice;
+
+    while (1) {
+        menu();
+        printf("메뉴 선택: ");
+        scanf("%d", &choice);
+
+        if (choice == 1) {
+            addPatient();
+        }
+        else if (choice == 2) {
+            addMedicine();
+        }
+        else if (choice == 3) {
+            prescribe();
+        }
+        else if (choice == 0) {
+            printf("프로그램 종료\n");
+            break;
+        }
+        else {
+            printf("잘못된 입력입니다.\n");
+        }
+    }
+
+    return 0;
+}
