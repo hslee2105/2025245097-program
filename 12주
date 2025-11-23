@@ -1,0 +1,224 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_PATIENT 100
+#define MAX_MEDICINE 100
+
+
+typedef struct {
+    int id;
+    char name[50];
+    int age;
+} Patient;
+
+typedef struct {
+    int id;
+    char name[50];
+    int stock;
+} Medicine;
+
+
+Patient patients[MAX_PATIENT];
+Medicine medicines[MAX_MEDICINE];
+
+int patientCount = 0;
+int medicineCount = 0;
+
+
+void loadData() {
+    FILE* fp;
+
+    fp = fopen("patients.txt", "r");
+    if (fp != NULL) {
+        while (!feof(fp)) {
+            fscanf(fp, "%d %s %d",
+                &patients[patientCount].id,
+                patients[patientCount].name,
+                &patients[patientCount].age
+            );
+            if (!feof(fp))
+                patientCount++;
+        }
+        fclose(fp);
+    }
+
+    fp = fopen("medicines.txt", "r");
+    if (fp != NULL) {
+        while (!feof(fp)) {
+            fscanf(fp, "%d %s %d",
+                &medicines[medicineCount].id,
+                medicines[medicineCount].name,
+                &medicines[medicineCount].stock
+            );
+            if (!feof(fp))
+                medicineCount++;
+        }
+        fclose(fp);
+    }
+}
+
+void saveData() {
+    FILE* fp;
+    fp = fopen("patients.txt", "w");
+    for (int i = 0; i < patientCount; i++) {
+        fprintf(fp, "%d %s %d\n",
+            patients[i].id,
+            patients[i].name,
+            patients[i].age
+        );
+    }
+    fclose(fp);
+    fp = fopen("medicines.txt", "w");
+    for (int i = 0; i < medicineCount; i++) {
+        fprintf(fp, "%d %s %d\n",
+            medicines[i].id,
+            medicines[i].name,
+            medicines[i].stock
+        );
+    }
+    fclose(fp);
+}
+
+void addPatient() {
+    if (patientCount >= MAX_PATIENT) {
+        printf("환자 수가 가득 찼습니다.\n");
+        return;
+    }
+
+    printf("\n[환자 등록]\n");
+    printf("환자 ID: ");
+    scanf("%d", &patients[patientCount].id);
+
+    printf("이름: ");
+    scanf("%s", patients[patientCount].name);
+
+    printf("나이: ");
+    scanf("%d", &patients[patientCount].age);
+
+    patientCount++;
+
+    printf("등록 완료!\n");
+}
+
+void viewPatients() {
+    printf("\n[환자 목록]\n");
+    for (int i = 0; i < patientCount; i++) {
+        printf("%d) ID:%d  이름:%s  나이:%d\n",
+            i + 1, patients[i].id, patients[i].name, patients[i].age);
+    }
+}
+
+void addMedicine() {
+    if (medicineCount >= MAX_MEDICINE) {
+        printf("약품 목록이 가득 찼습니다.\n");
+        return;
+    }
+
+    printf("\n[약품 등록]\n");
+    printf("약품 ID: ");
+    scanf("%d", &medicines[medicineCount].id);
+
+    printf("약품 이름: ");
+    scanf("%s", medicines[medicineCount].name);
+
+    printf("재고 수량: ");
+    scanf("%d", &medicines[medicineCount].stock);
+
+    medicineCount++;
+
+    printf("약품 등록 완료!\n");
+}
+
+void viewMedicines() {
+    printf("\n[약품 목록]\n");
+    for (int i = 0; i < medicineCount; i++) {
+        printf("%d) ID:%d  이름:%s  재고:%d\n",
+            i + 1, medicines[i].id, medicines[i].name, medicines[i].stock);
+    }
+}
+
+void prescribe() {
+    int pID, mID, amount;
+
+    printf("\n[처방하기]\n");
+    printf("환자 ID 입력: ");
+    scanf("%d", &pID);
+    int pIndex = -1;
+    for (int i = 0; i < patientCount; i++) {
+        if (patients[i].id == pID) {
+            pIndex = i;
+            break;
+        }
+    }
+
+    if (pIndex == -1) {
+        printf("해당 환자를 찾을 수 없습니다.\n");
+        return;
+    }
+
+    printf("약품 ID 입력: ");
+    scanf("%d", &mID);
+
+    int mIndex = -1;
+    for (int i = 0; i < medicineCount; i++) {
+        if (medicines[i].id == mID) {
+            mIndex = i;
+            break;
+        }
+    }
+
+    if (mIndex == -1) {
+        printf("해당 약품을 찾을 수 없습니다.\n");
+        return;
+    }
+
+    printf("처방 수량: ");
+    scanf("%d", &amount);
+
+    if (medicines[mIndex].stock < amount) {
+        printf("재고 부족! 현재 재고: %d\n", medicines[mIndex].stock);
+        return;
+    }
+
+    medicines[mIndex].stock -= amount;
+
+    printf("처방 완료! 남은 재고: %d\n", medicines[mIndex].stock);
+}
+
+void menu() {
+    printf("\n병원/약국 관리 시스템\n");
+    printf("1. 환자 등록\n");
+    printf("2. 환자 조회\n");
+    printf("3. 약품 등록\n");
+    printf("4. 약품 조회\n");
+    printf("5. 처방하기\n");
+    printf("0. 종료\n");
+}
+
+int main() {
+    int choice;
+
+    loadData();
+
+    while (1) {
+        menu();
+        printf("메뉴 선택: ");
+        scanf("%d", &choice);
+
+        if (choice == 1) addPatient();
+        else if (choice == 2) viewPatients();
+        else if (choice == 3) addMedicine();
+        else if (choice == 4) viewMedicines();
+        else if (choice == 5) prescribe();
+        else if (choice == 0) {
+            saveData();
+            printf("프로그램 종료. 데이터 저장 완료.\n");
+            break;
+        }
+        else printf("잘못된 입력입니다.\n");
+    }
+
+    return 0;
+}
